@@ -3,209 +3,825 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stretch Film Calculator</title>
+    <title>The Film Doctor | Stretch Film &amp; Pre-Stretch Calculator</title>
     <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+            --card-bg: #ffffff;
+            --card-border: rgba(226, 232, 240, 0.9);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --accent-soft: #e0f2fe;
+            --success: #059669;
+            --success-hover: #047857;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --surface: #f8fafc;
+            --border: #cbd5e1;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 24px 16px;
+            -webkit-font-smoothing: antialiased;
         }
+
         .container {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            padding: 30px;
-            max-width: 400px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            padding: 28px 26px;
+            max-width: 500px;
             width: 100%;
         }
-        h1 {
-            color: #333;
+
+        /* Brand Header */
+        .brand-header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .brand-header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand-header p {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Segmented Tab Navigation */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: #f1f5f9;
+            border-radius: var(--radius-md);
+            padding: 4px;
+            margin-bottom: 24px;
+            gap: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            padding: 10px 8px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: var(--accent);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Inputs */
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 0 0 10px 0;
+        }
+
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
         label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 600;
-            color: #555;
+            color: var(--text-secondary);
+            font-size: 13px;
         }
-        input[type="number"] {
+
+        input[type="number"], select {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 16px;
-            transition: border-color 0.3s;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
-        input[type="number"]:focus {
+
+        input[type="number"]:focus, select:focus {
             outline: none;
-            border-color: #007bff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
         }
+
+        input[type="number"]::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        .roller-card {
+            background-color: var(--surface);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .roller-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .roller-tag {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
         .button-group {
             display: flex;
-            justify-content: space-between;
             gap: 10px;
-            margin-top: 25px;
+            margin-top: 22px;
         }
-        button {
-            padding: 12px 20px;
+
+        button.action-btn {
+            padding: 12px 16px;
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 600;
-            transition: background-color 0.3s, transform 0.2s;
-            flex-grow: 1;
+            transition: all 0.2s ease;
         }
-        #calculateBtn {
-            background-color: #007bff;
-            color: white;
+
+        .primary-btn {
+            background-color: var(--accent);
+            color: #ffffff;
+            flex: 2;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
         }
-        #calculateBtn:hover {
-            background-color: #0056b3;
-            transform: translateY(-2px);
+
+        .primary-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
         }
-        #resetBtn {
-            background-color: #6c757d;
-            color: white;
+
+        .secondary-btn {
+            background-color: #f1f5f9;
+            color: var(--text-secondary);
+            border: 1px solid #cbd5e1;
+            flex: 1;
         }
-        #resetBtn:hover {
-            background-color: #5a6268;
-            transform: translateY(-2px);
+
+        .secondary-btn:hover {
+            background-color: #e2e8f0;
+            color: var(--text-primary);
         }
+
+        .apply-btn {
+            margin-top: 14px;
+            width: 100%;
+            background-color: var(--success);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+        }
+
+        .apply-btn:hover {
+            background-color: var(--success-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Results Dashboard */
         .result {
-            margin-top: 30px;
-            padding: 15px;
-            background-color: #e9ecef;
-            border-radius: 8px;
-            border: 1px solid #dee2e6;
+            margin-top: 22px;
+            padding: 18px;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: var(--radius-md);
+            border: 1px solid #cbd5e1;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
             text-align: center;
         }
-        .result p {
-            margin: 5px 0;
-            font-size: 16px;
-            color: #495057;
+
+        .metrics-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .metric-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+        }
+
+        .metric-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .metric-value.accent {
+            color: var(--accent);
+        }
+
+        .highlight-hero {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .highlight-hero .big-num {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .highlight-hero .big-sub {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .sub-detail {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin: 12px 0 0 0;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .error-msg {
+            margin-top: 14px;
+            padding: 10px 12px;
+            background-color: var(--danger-bg);
+            border: 1px solid #fecaca;
+            border-radius: var(--radius-sm);
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 420px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Stretch Film Calculator</h1>
-        
-        <div class="input-group">
-            <label for="loadLength">Length (in inches):</label>
-            <input type="number" id="loadLength" placeholder="e.g., 48">
-        </div>
-        
-        <div class="input-group">
-            <label for="loadWidth">Width (in inches):</label>
-            <input type="number" id="loadWidth" placeholder="e.g., 40">
+        <header class="brand-header">
+            <div class="brand-badge">Stretch Film Diagnostics</div>
+            <h1>The Film Doctor</h1>
+            <p>Load Containment, Film Consumption &amp; Pre-Stretch Suite</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="filmTab">
+                Film Calculator
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="predictionTab">
+                Film Prediction
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="preStretchTab">
+                Pre-Stretch
+            </button>
         </div>
 
-        <div class="input-group">
-            <label for="loadHeight">Height (in inches):</label>
-            <input type="number" id="loadHeight" placeholder="e.g., 60">
+        <!-- TAB 1: Film Consumption Calculator -->
+        <div id="filmTab" class="tab-content active" role="tabpanel">
+            <p class="section-label">Film Specifications</p>
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="filmWidth">Film Roll Width</label>
+                    <select id="filmWidth">
+                        <option value="20" selected>20" Film (Standard)</option>
+                        <option value="30">30" Film (Wide Web)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filmGauge">Film Gauge</label>
+                    <input type="number" id="filmGauge" value="84" placeholder="e.g., 84" min="1" step="any">
+                </div>
+            </div>
+
+            <p class="section-label">Load &amp; Wrap Parameters</p>
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="loadLength">Length (in)</label>
+                    <input type="number" id="loadLength" placeholder="e.g., 48" min="0" step="any">
+                </div>
+                <div>
+                    <label for="loadWidth">Width (in)</label>
+                    <input type="number" id="loadWidth" placeholder="e.g., 40" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="loadHeight">Height (in)</label>
+                    <input type="number" id="loadHeight" placeholder="e.g., 60" min="0" step="any">
+                </div>
+                <div>
+                    <label for="totalWraps">Total Wraps</label>
+                    <input type="number" id="totalWraps" placeholder="e.g., 5" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="overlapPercentage">Overlap (%)</label>
+                    <input type="number" id="overlapPercentage" placeholder="e.g., 50" min="0" step="any">
+                </div>
+                <div>
+                    <label for="preStretchRatio">Pre-Stretch (%)</label>
+                    <input type="number" id="preStretchRatio" placeholder="e.g., 200" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="action-btn primary-btn" id="calculateBtn">Calculate Usage</button>
+                <button type="button" class="action-btn secondary-btn" id="resetFilmBtn">Reset</button>
+            </div>
+
+            <div class="error-msg" id="filmErrorMsg">Please fill in all load and wrap fields with valid positive numbers.</div>
+
+            <div class="result" id="filmResults" style="display:none;">
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Total Used</span>
+                        <span class="metric-value accent" id="totalOuncesUsed">0.00 oz</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Per Wrap</span>
+                        <span class="metric-value" id="ouncesPerWrap">0.00 oz</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Applied Stretch</span>
+                        <span class="metric-value" id="totalAppliedStretch">0.0%</span>
+                    </div>
+                </div>
+                <p class="sub-detail" id="filmSpecSummary"></p>
+            </div>
         </div>
 
-        <div class="input-group">
-            <label for="totalWraps">Total Wraps:</label>
-            <input type="number" id="totalWraps" placeholder="e.g., 5">
+        <!-- TAB 2: Film Prediction -->
+        <div id="predictionTab" class="tab-content" role="tabpanel">
+            <p class="section-label">Pallet Dimensions</p>
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="predLoadLength">Load Length (in)</label>
+                    <input type="number" id="predLoadLength" placeholder="e.g., 48" min="0" step="any">
+                </div>
+                <div>
+                    <label for="predLoadWidth">Load Width (in)</label>
+                    <input type="number" id="predLoadWidth" placeholder="e.g., 40" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="predLoadHeight">Load Height (in)</label>
+                    <input type="number" id="predLoadHeight" placeholder="e.g., 60" min="0" step="any">
+                </div>
+                <div>
+                    <label for="predFilmGauge">Film Gauge</label>
+                    <input type="number" id="predFilmGauge" value="84" placeholder="e.g., 84" min="1" step="any">
+                </div>
+            </div>
+
+            <p class="section-label">Wrap Setup</p>
+            <div class="grid-2 input-group">
+                <div>
+                    <label for="predOverlapInches">Overlap (in)</label>
+                    <input type="number" id="predOverlapInches" placeholder="e.g., 5" min="0" step="any">
+                </div>
+                <div>
+                    <label for="predFilmHeight">Film Height</label>
+                    <select id="predFilmHeight">
+                        <option value="20" selected>20" Film (Standard)</option>
+                        <option value="30">30" Film (Wide Web)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="predPreStretch">Pre-Stretch (%)</label>
+                <input type="number" id="predPreStretch" value="200" placeholder="e.g., 200" min="0" step="any">
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="action-btn primary-btn" id="predictBtn">Predict Film Usage</button>
+                <button type="button" class="action-btn secondary-btn" id="resetPredBtn">Reset</button>
+            </div>
+
+            <div class="error-msg" id="predErrorMsg">Enter valid numbers for load dimensions, gauge, overlap (less than film height), and pre-stretch.</div>
+
+            <div class="result" id="predResults" style="display:none;">
+                <div class="metrics-grid-2" style="margin-bottom: 10px;">
+                    <div class="metric-box">
+                        <span class="metric-label">Est. Film Weight</span>
+                        <span class="metric-value accent" id="predTotalOunces">0.00 oz</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Est. Ounces / Wrap</span>
+                        <span class="metric-value" id="predOuncesPerWrap">0.00 oz</span>
+                    </div>
+                </div>
+                <div class="metrics-grid-2">
+                    <div class="metric-box">
+                        <span class="metric-label">Unstretched Film</span>
+                        <span class="metric-value" id="predTotalFeet">0.0 ft</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Est. Total Wraps</span>
+                        <span class="metric-value" id="predEstimatedWraps">0 wraps</span>
+                    </div>
+                </div>
+                <p class="sub-detail" id="predDetailSummary"></p>
+            </div>
         </div>
 
-        <div class="input-group">
-            <label for="overlapPercentage">Overlap (in %):</label>
-            <input type="number" id="overlapPercentage" placeholder="e.g., 50">
-        </div>
+        <!-- TAB 3: Pre-Stretch Sprocket & Roller Calculator -->
+        <div id="preStretchTab" class="tab-content" role="tabpanel">
+            <div class="roller-card">
+                <h3>Roller 1 <span class="roller-tag">Slow / Entry</span></h3>
+                <div class="grid-2">
+                    <div>
+                        <label for="roller1Dia">Roller Diameter (in)</label>
+                        <input type="number" id="roller1Dia" placeholder="e.g., 3.625" min="0" step="any">
+                    </div>
+                    <div>
+                        <label for="gear1Teeth">Sprocket Teeth</label>
+                        <input type="number" id="gear1Teeth" placeholder="e.g., 13" min="1" step="1">
+                    </div>
+                </div>
+            </div>
 
-        <div class="input-group">
-            <label for="preStretchRatio">Pre-Stretch Ratio:</label>
-            <input type="number" id="preStretchRatio" placeholder="e.g., 200">
-        </div>
-        
-        <div class="button-group">
-            <button id="calculateBtn">Calculate</button>
-            <button id="resetBtn">Reset</button>
-        </div>
+            <div class="roller-card">
+                <h3>Roller 2 <span class="roller-tag">Fast / Exit</span></h3>
+                <div class="grid-2">
+                    <div>
+                        <label for="roller2Dia">Roller Diameter (in)</label>
+                        <input type="number" id="roller2Dia" placeholder="e.g., 3.625" min="0" step="any">
+                    </div>
+                    <div>
+                        <label for="gear2Teeth">Sprocket Teeth</label>
+                        <input type="number" id="gear2Teeth" placeholder="e.g., 49" min="1" step="1">
+                    </div>
+                </div>
+            </div>
 
-        <div class="result" id="results" style="display:none;">
-            <p id="totalOuncesUsed">Total Ounces Used: N/A</p>
-            <p id="ouncesPerWrap">Ounces Per Wrap: N/A</p>
-            <p id="totalAppliedStretch">Total Applied Stretch: N/A</p>
+            <div class="button-group">
+                <button type="button" class="action-btn primary-btn" id="calcGearBtn">Calculate Ratio</button>
+                <button type="button" class="action-btn secondary-btn" id="resetGearBtn">Reset</button>
+            </div>
+
+            <div class="error-msg" id="gearErrorMsg">Enter valid positive numbers for both roller diameters and tooth counts.</div>
+
+            <div class="result" id="gearResults" style="display:none;">
+                <div class="highlight-hero">
+                    <div class="big-num" id="computedPreStretchText">276.9%</div>
+                    <div class="big-sub" id="speedMultiplierText">Speed Multiplier: 3.77x</div>
+                </div>
+                <p class="sub-detail" id="gearWarningNote"></p>
+                <button type="button" class="action-btn apply-btn" id="applyToFilmBtn">
+                    Apply Ratio to Calculators &rarr;
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
+        // Calibrated baseline: 0.094 oz/ft for 20" wide, 84-gauge unstretched film
+        // (~0.46 oz per wrap on a 48"x40" pallet at 200% pre-stretch)
+        const BASE_OUNCES_PER_FOOT = 0.094;
+        let latestComputedPreStretch = null;
+
         document.addEventListener('DOMContentLoaded', () => {
-            const calculateBtn = document.getElementById('calculateBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const totalWrapsInput = document.getElementById('totalWraps');
-            const preStretchRatioInput = document.getElementById('preStretchRatio');
-            
-            // Initial setup of event listeners
-            calculateBtn.addEventListener('click', updateResults);
-            resetBtn.addEventListener('click', resetFields);
-            
-            // Listen for input changes in the "Total Wraps" and "Pre-Stretch Ratio" fields
-            totalWrapsInput.addEventListener('input', updateResults);
-            preStretchRatioInput.addEventListener('input', updateResults);
+            // Tab switching
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Film Calculator listeners
+            ['filmWidth', 'filmGauge', 'loadLength', 'loadWidth', 'loadHeight', 'totalWraps', 'overlapPercentage', 'preStretchRatio'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => updateFilmResults(false));
+                document.getElementById(id).addEventListener('change', () => updateFilmResults(false));
+            });
+            document.getElementById('calculateBtn').addEventListener('click', () => updateFilmResults(true));
+            document.getElementById('resetFilmBtn').addEventListener('click', resetFilmFields);
+
+            // Film Prediction listeners
+            ['predLoadLength', 'predLoadWidth', 'predLoadHeight', 'predFilmGauge', 'predOverlapInches', 'predFilmHeight', 'predPreStretch'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => updatePredictionResults(false));
+                document.getElementById(id).addEventListener('change', () => updatePredictionResults(false));
+            });
+            document.getElementById('predictBtn').addEventListener('click', () => updatePredictionResults(true));
+            document.getElementById('resetPredBtn').addEventListener('click', resetPredFields);
+
+            // Pre-Stretch Calculator listeners
+            ['roller1Dia', 'gear1Teeth', 'roller2Dia', 'gear2Teeth'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => calculateGearPreStretch(false));
+            });
+            document.getElementById('calcGearBtn').addEventListener('click', () => calculateGearPreStretch(true));
+            document.getElementById('resetGearBtn').addEventListener('click', resetGearFields);
+
+            // Apply Pre-Stretch ratio to both Film Calculator and Film Prediction tabs
+            document.getElementById('applyToFilmBtn').addEventListener('click', () => {
+                if (latestComputedPreStretch !== null && latestComputedPreStretch > 0) {
+                    const val = latestComputedPreStretch.toFixed(1);
+                    document.getElementById('preStretchRatio').value = val;
+                    document.getElementById('predPreStretch').value = val;
+                    switchTab('filmTab');
+                    updateFilmResults(false);
+                    updatePredictionResults(false);
+                }
+            });
         });
 
-        function updateResults() {
+        function switchTab(targetTabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === targetTabId;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive);
+            });
+
+            document.querySelectorAll('.tab-content').forEach(panel => {
+                panel.classList.toggle('active', panel.id === targetTabId);
+            });
+        }
+
+        function updatePredictionResults(showError = false) {
+            const length = parseFloat(document.getElementById('predLoadLength').value);
+            const width = parseFloat(document.getElementById('predLoadWidth').value);
+            const loadHeight = parseFloat(document.getElementById('predLoadHeight').value);
+            const gauge = parseFloat(document.getElementById('predFilmGauge').value);
+            const overlapInches = parseFloat(document.getElementById('predOverlapInches').value);
+            const filmHeight = parseFloat(document.getElementById('predFilmHeight').value);
+            const stretchPct = parseFloat(document.getElementById('predPreStretch').value);
+
+            const errorMsg = document.getElementById('predErrorMsg');
+            const resultsBox = document.getElementById('predResults');
+
+            const inputs = [length, width, loadHeight, gauge, overlapInches, filmHeight, stretchPct];
+            const isValid = inputs.every(val => !isNaN(val) && val >= 0);
+
+            if (!isValid || loadHeight <= 0 || gauge <= 0 || filmHeight <= 0 || overlapInches >= filmHeight) {
+                resultsBox.style.display = 'none';
+                errorMsg.style.display = showError ? 'block' : 'none';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            // Effective vertical advance per pass = Film Height - Overlap Inches
+            const netClimbPerPass = Math.max(filmHeight - overlapInches, 1);
+            const verticalPasses = Math.ceil(loadHeight / netClimbPerPass);
+            // Include 3 reinforcement tie wraps (bottom + top)
+            const estimatedWraps = verticalPasses + 3;
+
+            const circumferenceInches = 2 * (length + width);
+            const appliedFeet = (circumferenceInches * estimatedWraps) / 12;
+
+            // Stretch multiplier: 200% pre-stretch = 3.0x film length
+            const stretchMultiplier = 1 + (stretchPct / 100);
+            const unstretchedFeet = appliedFeet / stretchMultiplier;
+
+            const filmOuncesPerFoot = BASE_OUNCES_PER_FOOT * (filmHeight / 20) * (gauge / 84);
+            const totalOunces = unstretchedFeet * filmOuncesPerFoot;
+            const ouncesPerWrap = totalOunces / estimatedWraps;
+            const totalPounds = totalOunces / 16;
+
+            document.getElementById('predTotalOunces').textContent = `${totalOunces.toFixed(2)} oz (${totalPounds.toFixed(2)} lbs)`;
+            document.getElementById('predOuncesPerWrap').textContent = `${ouncesPerWrap.toFixed(2)} oz`;
+            document.getElementById('predTotalFeet').textContent = `${unstretchedFeet.toFixed(1)} ft`;
+            document.getElementById('predEstimatedWraps').textContent = `~${estimatedWraps} (${verticalPasses} + 3 tie)`;
+            document.getElementById('predDetailSummary').textContent = `${filmHeight}" Film Height • ${gauge} Gauge • ${overlapInches}" Overlap • ${stretchPct.toFixed(0)}% Pre-Stretch (${stretchMultiplier.toFixed(2)}x)`;
+
+            resultsBox.style.display = 'block';
+        }
+
+        function calculateGearPreStretch(showError = false) {
+            const d1 = parseFloat(document.getElementById('roller1Dia').value);
+            const t1 = parseFloat(document.getElementById('gear1Teeth').value);
+            const d2 = parseFloat(document.getElementById('roller2Dia').value);
+            const t2 = parseFloat(document.getElementById('gear2Teeth').value);
+
+            const errorMsg = document.getElementById('gearErrorMsg');
+            const resultsBox = document.getElementById('gearResults');
+            const applyBtn = document.getElementById('applyToFilmBtn');
+            const warningNote = document.getElementById('gearWarningNote');
+
+            if ([d1, t1, d2, t2].some(val => isNaN(val) || val <= 0)) {
+                resultsBox.style.display = 'none';
+                errorMsg.style.display = showError ? 'block' : 'none';
+                latestComputedPreStretch = null;
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            // Surface speed multiplier: (D2 * T2) / (D1 * T1)
+            const speedRatio = (d2 * t2) / (d1 * t1);
+            const computedPreStretch = (speedRatio - 1) * 100;
+            latestComputedPreStretch = computedPreStretch;
+
+            document.getElementById('computedPreStretchText').textContent = `${computedPreStretch.toFixed(1)}% Pre-Stretch`;
+            document.getElementById('speedMultiplierText').textContent = `Speed Multiplier: ${speedRatio.toFixed(2)}x`;
+
+            if (speedRatio <= 1) {
+                warningNote.style.color = '#dc2626';
+                warningNote.textContent = 'Ratio is not greater than 1.0x (film is not stretching). Check Roller 1 (smaller teeth) vs Roller 2 (larger teeth).';
+                applyBtn.style.display = 'none';
+            } else {
+                warningNote.style.color = '#64748b';
+                warningNote.textContent = `1 ft of unstretched film stretches to ${speedRatio.toFixed(2)} ft.`;
+                applyBtn.style.display = 'block';
+            }
+
+            resultsBox.style.display = 'block';
+        }
+
+        function updateFilmResults(showError = false) {
+            const filmWidth = parseFloat(document.getElementById('filmWidth').value);
+            const filmGauge = parseFloat(document.getElementById('filmGauge').value);
             const length = parseFloat(document.getElementById('loadLength').value);
             const width = parseFloat(document.getElementById('loadWidth').value);
             const height = parseFloat(document.getElementById('loadHeight').value);
             const wraps = parseFloat(document.getElementById('totalWraps').value);
             const overlap = parseFloat(document.getElementById('overlapPercentage').value);
             const preStretch = parseFloat(document.getElementById('preStretchRatio').value);
-            
-            // Check if any of the required fields are empty or invalid
-            const inputs = [length, width, height, wraps, overlap, preStretch];
+
+            const errorMsg = document.getElementById('filmErrorMsg');
+            const resultsBox = document.getElementById('filmResults');
+
+            const inputs = [filmWidth, filmGauge, length, width, height, wraps, overlap, preStretch];
             const isValid = inputs.every(input => !isNaN(input) && input >= 0);
 
-            if (!isValid || wraps === 0 || preStretch === 0) {
-                // Hide results and show an alert if inputs are not valid or wraps/preStretch is zero
-                document.getElementById('results').style.display = 'none';
+            if (!isValid || filmGauge <= 0 || wraps <= 0 || preStretch <= 0) {
+                resultsBox.style.display = 'none';
+                errorMsg.style.display = showError ? 'block' : 'none';
                 return;
             }
 
-            const FILM_OUNCES_PER_FOOT = 0.075; // Constant for 84 gauge film
-            const CIRCUMFERENCE = 2 * (length + width); // Circumference in inches
-            
-            // Film consumption formula is now adjusted to account for pre-stretch
-            // Dividing by pre-stretch ratio (e.g., 200% = 2.0)
-            const preStretchRatio = preStretch / 100;
-            const totalFeetUsed = (CIRCUMFERENCE * wraps * (1 + (overlap / 100)) / (12 * preStretchRatio));
-            const totalOuncesUsed = totalFeetUsed * FILM_OUNCES_PER_FOOT;
+            errorMsg.style.display = 'none';
+
+            const filmOuncesPerFoot = BASE_OUNCES_PER_FOOT * (filmWidth / 20) * (filmGauge / 84);
+            const milThickness = filmGauge / 100;
+
+            const circumference = 2 * (length + width); // Circumference in inches
+            const stretchMultiplier = 1 + (preStretch / 100);
+
+            const totalFeetUsed = (circumference * wraps * (1 + (overlap / 100))) / (12 * stretchMultiplier);
+            const totalOuncesUsed = totalFeetUsed * filmOuncesPerFoot;
             const ouncesPerWrap = totalOuncesUsed / wraps;
-            
-            // Total applied stretch is the pre-stretch ratio plus machine constant
+
+            // Total applied stretch is the pre-stretch ratio plus 7% machine force-to-load constant
             const totalAppliedStretch = preStretch * (1 + 0.07);
-            
-            // Update result display
-            document.getElementById('totalOuncesUsed').textContent = `Total Ounces Used: ${totalOuncesUsed.toFixed(1)} oz`;
-            document.getElementById('ouncesPerWrap').textContent = `Ounces Per Wrap: ${ouncesPerWrap.toFixed(2)} oz`;
-            document.getElementById('totalAppliedStretch').textContent = `Total Applied Stretch: ${totalAppliedStretch.toFixed(2)}%`;
-            
-            document.getElementById('results').style.display = 'block';
+
+            document.getElementById('totalOuncesUsed').textContent = `${totalOuncesUsed.toFixed(2)} oz`;
+            document.getElementById('ouncesPerWrap').textContent = `${ouncesPerWrap.toFixed(2)} oz`;
+            document.getElementById('totalAppliedStretch').textContent = `${totalAppliedStretch.toFixed(1)}%`;
+            document.getElementById('filmSpecSummary').textContent = `${filmWidth}" Wide • ${filmGauge} Gauge (${milThickness.toFixed(2)} mil, ${filmOuncesPerFoot.toFixed(4)} oz/ft unstretched)`;
+
+            resultsBox.style.display = 'block';
         }
 
-        function resetFields() {
-            document.getElementById('loadLength').value = '';
-            document.getElementById('loadWidth').value = '';
-            document.getElementById('loadHeight').value = '';
-            document.getElementById('totalWraps').value = '';
-            document.getElementById('overlapPercentage').value = '';
-            document.getElementById('preStretchRatio').value = '';
-            document.getElementById('results').style.display = 'none';
+        function resetFilmFields() {
+            document.getElementById('filmWidth').value = '20';
+            document.getElementById('filmGauge').value = '84';
+            ['loadLength', 'loadWidth', 'loadHeight', 'totalWraps', 'overlapPercentage', 'preStretchRatio'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('filmResults').style.display = 'none';
+            document.getElementById('filmErrorMsg').style.display = 'none';
+        }
+
+        function resetPredFields() {
+            document.getElementById('predFilmGauge').value = '84';
+            document.getElementById('predFilmHeight').value = '20';
+            document.getElementById('predPreStretch').value = '200';
+            ['predLoadLength', 'predLoadWidth', 'predLoadHeight', 'predOverlapInches'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('predResults').style.display = 'none';
+            document.getElementById('predErrorMsg').style.display = 'none';
+        }
+
+        function resetGearFields() {
+            ['roller1Dia', 'gear1Teeth', 'roller2Dia', 'gear2Teeth'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            latestComputedPreStretch = null;
+            document.getElementById('gearResults').style.display = 'none';
+            document.getElementById('gearErrorMsg').style.display = 'none';
         }
     </script>
 </body>
